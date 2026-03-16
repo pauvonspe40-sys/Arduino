@@ -1,0 +1,119 @@
+#define button_pin 6
+#define potentiometer A0
+
+#define redled 13
+#define greenled 5
+#define yellowled 4
+#define trig 3
+#define echo 2
+#define fan 12
+
+
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("System starting...");
+  Serial.println("type ON/OFF in Serial Monitor");
+
+  pinMode(button_pin, INPUT_PULLUP);
+  pinMode(potentiometer, INPUT);
+
+  pinMode(redled, OUTPUT);
+  pinMode(greenled, OUTPUT);
+  pinMode(yellowled, OUTPUT);
+
+  pinMode(trig, OUTPUT);
+  pinMode(echo, INPUT);
+
+  pinMode(fan, OUTPUT);
+  
+
+}
+
+void loop() {
+  // -----------------------------
+  // Serial command handling
+  // -----------------------------
+  int button_p = digitalRead(button_pin);
+  if (Serial.available()) {
+    String command = Serial.readStringUntil('\n');
+    command.trim();
+    command.toLowerCase();
+
+    if (command == "on") {
+      digitalWrite(fan, HIGH);
+      digitalWrite(redled,HIGH);
+      Serial.println("Fan turned ON");
+    }
+    else if (command == "off") {
+      digitalWrite(fan, LOW);
+      digitalWrite(redled,LOW);
+      Serial.println("Fan turned OFF");
+    }
+    else if (command == "button") {
+      
+      Serial.print("Button state: ");
+      digitalWrite(greenled,HIGH);
+      Serial.println("button_pin not Pressed");
+      digitalWrite(fan,HIGH);}
+      
+    else if (button_p == LOW)
+    {
+      digitalWrite(greenled,LOW);
+      digitalWrite(fan,LOW);
+      Serial.println("button_pin pressed");}
+
+    else if (command == "pot") {
+      int potValue = analogRead(potentiometer);
+      digitalWrite(fan,HIGH);
+      digitalWrite(yellowled,HIGH);      
+      Serial.print("Potentiometer: ");
+      Serial.println(potValue);
+      
+    }
+  else if( button_p == LOW){
+      digitalWrite(fan,LOW);
+      digitalWrite(yellowled,LOW);}
+
+    else if (command == "distance") {
+      long distance = readDistanceCM();
+      Serial.print("Distance: ");
+      Serial.print(distance);
+      Serial.println(" cm");
+      digitalWrite(fan,HIGH);
+    }
+
+    else if( button_p == LOW){
+      digitalWrite(fan,LOW);
+
+      
+    }
+    else {
+      Serial.println("Unknown command. Try: on, off, button, pot, distance");
+    }
+  }
+}
+
+// ----------------------------------
+// Ultrasonic distance function
+// ----------------------------------
+long readDistanceCM() {
+  long duration;
+  long distance;
+
+  digitalWrite(trig, LOW);
+  delayMicroseconds(2);
+
+  digitalWrite(trig, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trig, LOW);
+
+  duration = pulseIn(echo, HIGH, 30000);
+
+  if (duration == 0) {
+    return -1; // no echo received
+  }
+
+  distance = duration * 0.034 / 2;
+  return distance;
+}
